@@ -1,0 +1,16 @@
+# Store text with LF line endings in the repo, whatever the contributor's OS.
+* text=auto eol=lf
+
+# This fixture tests Windows line endings: it must keep its CRLF byte for byte.
+tests/fixtures/crlf-windows.txt -text
+
+# Binary files: never touch.
+*.png  binary
+*.ico  binary
+*.woff binary
+*.woff2 binary
+*.zip  binary
+*.xpi  binary
+
+# Lockfile: hide from diffs and language stats on GitHub.
+package-lock.json -diff linguist-generated=true

@@ -1,0 +1,10 @@
+# Shopping list
+apples
+blueberries
+carrots
+dates
+
+milk
+bread
+cheese
+butter

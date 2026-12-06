@@ -1,0 +1,98 @@
+:root {
+  --ink: #0d0d0d;
+  --paper: #f5f2eb;
+  /* Output surface: warm and a touch deeper than --paper, so it is easy on the eyes
+     and still reads as its own section. Body text on it ≈ 15:1. */
+  --surface: #f1ede4;
+  --accent: #e8440a;
+  /* Darker accent for backgrounds behind text: white on it is ≈ 5:1 (AA). */
+  --accent-strong: #c23408;
+  --accent-stronger: #9f2a06;
+  /* Mismatch highlight (same on both sides). Text ≈ 7:1 on its tint. */
+  --mismatch: #dc2626;
+  --mismatch-text: #991b1b;
+  --mismatch-bg: rgba(239, 68, 68, 0.16);
+  /* Focus ring on dark surfaces (≈ 11:1 against --ink). */
+  --focus: #ffb38a;
+
+  --ink-60: rgba(13,13,13,0.6);
+  --ink-20: rgba(13,13,13,0.12);
+  --ink-08: rgba(13,13,13,0.06);
+  --accent-light: rgba(232,68,10,0.12);
+  --accent-mid: rgba(232,68,10,0.25);
+  --add-bg: rgba(34, 197, 94, 0.15);
+  --add-text: #166534;
+  --add-border: rgba(34,197,94,0.4);
+  --del-bg: rgba(239, 68, 68, 0.13);
+  --del-text: #991b1b;
+  --del-border: rgba(239,68,68,0.35);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ink-20); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-60); }
+
+textarea {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  width: 100%;
+}
+
+button {
+  font-family: 'Syne', sans-serif;
+  cursor: pointer;
+  border: none;
+}
+
+/* Visible keyboard focus everywhere (mouse clicks don't show it). */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Text boxes sit on the light paper, so their ring uses the dark accent. */
+textarea:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent-strong);
+}
+
+/* Read by screen readers, invisible on screen. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; }

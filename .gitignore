@@ -1,0 +1,48 @@
+# ── Dependencies ────────────────────────────────────────────────
+node_modules/
+
+# ── Build output (recreate with `npm run build`) ───────────────
+# dist/ holds the unpacked extensions and the store zips.
+dist/
+*.zip
+*.xpi
+*.crx
+web-ext-artifacts/
+
+# ── Extension signing keys: never commit ───────────────────────
+# A leaked .pem lets anyone publish updates as your extension.
+*.pem
+*.key
+.web-extension-id
+.amo-upload-uuid
+
+# ── Secrets and local config ───────────────────────────────────
+.env
+.env.*
+!.env.example
+.npmrc
+
+# ── Logs and caches ────────────────────────────────────────────
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+.cache/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# ── Editors and OS files ───────────────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# ── Claude Code local settings ─────────────────────────────────
+.claude/settings.local.json
