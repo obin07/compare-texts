@@ -1,8 +1,7 @@
 // Builds DiffLens for each target:
 //   dist/chrome   unpacked Chrome/Edge extension   + dist/difflens-chrome-<version>.zip
 //   dist/firefox  unpacked Firefox extension       + dist/difflens-firefox-<version>.zip
-//   dist/web      the same app as a plain static web page (no server needed)
-// Usage: node scripts/build.mjs [chrome|firefox|web ...]   (no argument = all three)
+// Usage: node scripts/build.mjs [chrome|firefox]   (no argument = both)
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -10,7 +9,7 @@ import { build } from 'vite';
 
 const root = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
-const ALL = ['chrome', 'firefox', 'web'];
+const ALL = ['chrome', 'firefox'];
 const targets = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 for (const t of targets) if (!ALL.includes(t)) { console.error(`Unknown target "${t}". Use: ${ALL.join(', ')}`); process.exit(1); }
 
@@ -18,17 +17,13 @@ for (const target of targets) {
   const outDir = path.join(root, 'dist', target);
   await build({ root, logLevel: 'warn', build: { outDir, emptyOutDir: true } });
 
-  if (target !== 'web') {
-    fs.copyFileSync(path.join(root, 'src/background/background.js'), path.join(outDir, 'background.js'));
-    const manifest = fs.readFileSync(path.join(root, `manifests/${target}.json`), 'utf8').replace('__VERSION__', pkg.version);
-    JSON.parse(manifest); // fail the build on a broken manifest
-    fs.writeFileSync(path.join(outDir, 'manifest.json'), manifest);
-    const zipPath = path.join(root, 'dist', `difflens-${target}-${pkg.version}.zip`);
-    writeZip(outDir, zipPath);
-    console.log(`✓ ${target}: dist/${target}  →  ${path.relative(root, zipPath)} (${(fs.statSync(zipPath).size / 1024).toFixed(0)} KB)`);
-  } else {
-    console.log(`✓ web: dist/web (open app.html from any static web server)`);
-  }
+  fs.copyFileSync(path.join(root, 'src/background/background.js'), path.join(outDir, 'background.js'));
+  const manifest = fs.readFileSync(path.join(root, `manifests/${target}.json`), 'utf8').replace('__VERSION__', pkg.version);
+  JSON.parse(manifest); // fail the build on a broken manifest
+  fs.writeFileSync(path.join(outDir, 'manifest.json'), manifest);
+  const zipPath = path.join(root, 'dist', `difflens-${target}-${pkg.version}.zip`);
+  writeZip(outDir, zipPath);
+  console.log(`✓ ${target}: dist/${target}  →  ${path.relative(root, zipPath)} (${(fs.statSync(zipPath).size / 1024).toFixed(0)} KB)`);
 }
 
 // ---- Minimal zip writer (deflate), so the build needs no extra packages. ----

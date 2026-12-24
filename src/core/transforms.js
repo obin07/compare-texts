@@ -12,17 +12,8 @@ export const TRANSFORM_FNS = {
   trim: t => t.trim(),
   trimLines: t => t.split('\n').map(l => l.trim()).join('\n'),
   removeBlankLines: t => t.split('\n').filter(l => l.trim()).join('\n'),
-  linebreaksToSpaces: t => t.replace(/\n+/g, ' ').trim(),
-  spacesToLinebreaks: t => t.replace(/ +/g, '\n'),
-  uppercase: t => t.toUpperCase(),
-  lowercase: t => t.toLowerCase(),
-  titlecase: t => t.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()),
   sortAsc: t => mapLines(t, l => l.sort((a, b) => a.localeCompare(b))),
-  sortDesc: t => mapLines(t, l => l.sort((a, b) => b.localeCompare(a))),
   removeDuplicates: t => mapLines(t, l => [...new Set(l)]),
-  reverseLines: t => mapLines(t, l => l.reverse()),
-  reverseText: t => Array.from(t).reverse().join(''),
-  removeExtraSpaces: t => t.replace(/[^\S\n]+/g, ' ').trim(),
 };
 
 export function applyTransform(text, id) {

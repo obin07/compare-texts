@@ -1,51 +1,34 @@
-// End-to-end UI tests: drive the built page (dist/web) in headless Chrome/Edge over
-// the DevTools protocol (no extra npm packages). Requires `npm run build` first.
+// End-to-end UI tests: load the built extension (dist/chrome) in headless Chrome/Edge and drive
+// its page over the DevTools protocol (no extra npm packages). Requires `npm run build` first.
 // Set BROWSER_PATH to use a specific Chrome/Edge binary.
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { startStatic, fixture } from './helpers.mjs';
-const FIX = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), 'fixtures');
-
-const candidates = [
-  process.env.BROWSER_PATH,
-  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  '/usr/bin/google-chrome', '/usr/bin/chromium',
-].filter(Boolean);
-const browserPath = candidates.find(p => fs.existsSync(p));
+import { fixture, ROOT } from './helpers.mjs';
+import { launch, findBrowser } from '../scripts/cdp.mjs';
+const FIX = path.join(ROOT, 'tests', 'fixtures');
+const browserPath = findBrowser();
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let srv, browser, ws, msgId = 0;
-const pending = {};
+let b, page, extId;
+const appUrl = (q = '') => `chrome-extension://${extId}/app.html${q}`;
 
-function send(method, params = {}) {
-  return new Promise(resolve => {
-    const id = ++msgId;
-    pending[id] = resolve;
-    ws.send(JSON.stringify({ id, method, params }));
-  });
+// { result } or { error }, so a failed DevTools command never throws inside a test.
+async function send(method, params = {}) {
+  try { return { result: await page.send(method, params) }; } catch (error) { return { error }; }
 }
-async function js(expr) {
-  const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
-  if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'page error');
-  return r.result?.result?.value;
-}
+const js = expr => page.eval(expr);
 async function waitFor(expr, ms = 5000) {
   const end = Date.now() + ms;
-  while (Date.now() < end) { if (await js(expr)) return true; await sleep(100); }
+  while (Date.now() < end) { try { if (await js(expr)) return true; } catch {} await sleep(100); }
   return false;
 }
 
 // --- page actions ---
 async function reload() {
-  // Each test starts from default settings (preferences are remembered in localStorage).
-  await js('try { localStorage.clear() } catch (e) {}').catch(() => {});
-  await send('Page.navigate', { url: srv.base });
+  // Each test starts from default settings (preferences are remembered in storage.sync).
+  await js('chrome.storage.sync.clear()').catch(() => {});
+  await send('Page.navigate', { url: appUrl() });
   await waitFor(`document.querySelectorAll('textarea').length === 2`);
 }
 const setText = (i, text) => js(`(() => {
@@ -76,21 +59,15 @@ const toasts = () => js(`[...document.querySelectorAll('.toast')].map(t => t.tex
 
 before(async () => {
   if (!browserPath) return;
-  srv = await startStatic(3998);
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'difflens-ui-'));
-  browser = spawn(browserPath, ['--headless=new', '--remote-debugging-port=9334', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
-  let targets;
-  for (let i = 0; i < 50 && !targets; i++) {
-    try { targets = await (await fetch('http://127.0.0.1:9334/json')).json(); } catch { await sleep(200); }
-  }
-  ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
-  await new Promise(r => (ws.onopen = r));
-  ws.onmessage = e => { const m = JSON.parse(e.data); if (pending[m.id]) { pending[m.id]({ result: m.result, error: m.error }); delete pending[m.id]; } };
+  b = await launch({ browserPath, port: 9334, extensionPath: path.join(ROOT, 'dist', 'chrome') });
+  extId = b.extensionId;
+  page = await b.newPage(appUrl());
   await send('Page.enable');
   await send('DOM.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1400, height: 900, deviceScaleFactor: 1, mobile: false });
+  await waitFor(`document.querySelectorAll('textarea').length === 2`);
 });
-after(() => { ws?.close(); browser?.kill(); srv?.proc.kill(); });
+after(() => { b?.close(); });
 
 const opts = { skip: browserPath ? false : 'no Chrome/Edge found (set BROWSER_PATH)' };
 
@@ -346,14 +323,14 @@ describe('Single point for editing both texts', opts, () => {
 
   it('UI-31 one Transform choice changes Original and Modified together, and Undo restores both', async () => {
     await reload();
-    await setText(0, 'Hello World'); await setText(1, 'hello there');
+    await setText(0, 'a\na\nb'); await setText(1, 'x\nx');
     await openTransform();
-    await pick('UPPERCASE');
-    assert.ok(await waitFor(`document.querySelectorAll('textarea')[1].value === 'HELLO THERE'`));
-    assert.deepEqual(await values(), ['HELLO WORLD', 'HELLO THERE']);
+    await pick('Remove Duplicates');
+    assert.ok(await waitFor(`document.querySelectorAll('textarea')[1].value === 'x'`));
+    assert.deepEqual(await values(), ['a\nb', 'x']);
     await js(`[...document.querySelectorAll('.toast-action')].find(b => b.textContent === 'Undo').click()`);
     await sleep(200);
-    assert.deepEqual(await values(), ['Hello World', 'hello there']);
+    assert.deepEqual(await values(), ['a\na\nb', 'x\nx']);
   });
 
   it('UI-32 a transform updates the result too, when one is showing', async () => {
@@ -570,7 +547,7 @@ describe('Final touch: long text, navigation, files, preferences', opts, () => {
     assert.equal(await js(`document.querySelector('.mode-tab[aria-checked="true"]')?.textContent`), 'Lines');
     assert.equal(await js(`[...document.querySelectorAll('input[type=checkbox]')].find(c => c.closest('label')?.textContent.includes('Ignore Case')).checked`), true);
     assert.equal(await js(`document.querySelectorAll('textarea')[0].value`), '', 'text was stored');
-    assert.equal(await js(`Object.keys(localStorage).some(k => (localStorage.getItem(k) || '').includes('secret'))`), false);
+    assert.equal(await js(`Promise.all([chrome.storage.sync.get(null), chrome.storage.local.get(null), chrome.storage.session.get(null)]).then(a => JSON.stringify(a).includes('secret'))`), false, 'text was saved to extension storage');
     await reload();
     assert.equal(await js(`document.querySelector('.mode-tab[aria-checked="true"]')?.textContent`), 'Words', 'reload() did not reset settings');
   });
@@ -688,7 +665,7 @@ describe('Browser-only engine and side panel layout', opts, () => {
     it(`UI-49 full tab at ${width}x${height}: every header and action-bar control fully on screen, none overlapping`, async () => {
       await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
       try {
-        await send('Page.navigate', { url: srv.base });
+        await send('Page.navigate', { url: appUrl() });
         await waitFor(`document.querySelectorAll('textarea').length === 2`);
         await setText(0, 'Payment is due within 30 days.\nLate fees apply after 45 days.');
         await setText(1, 'Payment is due within 45 days.\nLate fees apply after 60 days.');
@@ -720,7 +697,7 @@ describe('Browser-only engine and side panel layout', opts, () => {
     it(`UI-48 side panel at ${width} px: one column, nothing cut off, every control reachable`, async () => {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 760, deviceScaleFactor: 1, mobile: false });
       try {
-        await send('Page.navigate', { url: srv.base + '?view=panel' });
+        await send('Page.navigate', { url: appUrl('?view=panel') });
         await waitFor(`document.querySelectorAll('textarea').length === 2`);
         await setText(0, 'Payment is due within 30 days.\nLate fees apply after 45 days.');
         await setText(1, 'Payment is due within 45 days.\nLate fees apply after 60 days.');
@@ -746,4 +723,42 @@ describe('Browser-only engine and side panel layout', opts, () => {
       }
     });
   }
+});
+
+describe('Audit fixes', opts, () => {
+  it('UI-50 Copy says so when the browser blocks the clipboard', async () => {
+    await reload();
+    await setText(0, 'some text');
+    await js(`navigator.clipboard.writeText = () => Promise.reject(new Error('denied'))`);
+    await js(`document.querySelector('[aria-label="Copy Original text"]').click()`);
+    assert.ok(await waitFor(`[...document.querySelectorAll('.toast-error')].some(t => t.textContent.includes('Could not copy'))`, 2000),
+      `no error shown: ${JSON.stringify(await toasts())}`);
+  });
+
+  it('UI-51 the exported report is titled DiffLens', async () => {
+    await load(0, 'a\nb', 'a\nc', 'Lines');
+    await js(`window.__blob = null; URL.createObjectURL = b => { window.__blob = b; return 'about:blank'; }; URL.revokeObjectURL = () => {}; HTMLAnchorElement.prototype.click = () => {}`);
+    await js(`[...document.querySelectorAll('.results-actions .icon-btn')].find(b => b.textContent.includes('Export')).click()`);
+    await sleep(200);
+    assert.match(await js(`window.__blob.text()`), /^DiffLens Report\n/);
+  });
+
+  it('UI-52 JSON mode: big integers that differ past 15 digits show as changed in the split view', async () => {
+    await load(0, '{"id": 12345678901234567890}', '{"id": 12345678901234567891}', 'JSON');
+    const r = await rows();
+    assert.ok(r.some(x => x.side === 'L' && /split-del/.test(x.cls) && x.text.includes('12345678901234567890')), JSON.stringify(r));
+    assert.ok(r.some(x => x.side === 'R' && /split-add/.test(x.cls) && x.text.includes('12345678901234567891')), JSON.stringify(r));
+  });
+
+  it('UI-53 Lines mode with thousands of changed lines shows a result instead of an error', async () => {
+    const a = Array.from({ length: 5000 }, (_, i) => `line ${i} alpha beta ${(i * 7919) % 1000}`).join('\n');
+    const b = Array.from({ length: 5000 }, (_, i) => `line ${i} alpha BETA ${(i * 104729) % 1000}`).join('\n');
+    await reload();
+    await setText(0, a); await setText(1, b);
+    await clickMode('Lines');
+    await sleep(50);
+    await js(`document.querySelector('.compare-btn').click()`);
+    assert.ok(await waitFor(`!!document.querySelector('.results-body')`, 20000), `no result: ${JSON.stringify(await toasts())}`);
+    assert.ok(!(await toasts()).some(t => /too different|too long/.test(t)), JSON.stringify(await toasts()));
+  });
 });

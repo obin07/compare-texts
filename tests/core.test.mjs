@@ -1,5 +1,5 @@
-// Engine tests: the same cases the old server API passed, now run directly against
-// src/core (the code that runs in the browser). A failing test is a defect. Run: npm run test:core
+// Engine tests, run directly against src/core (the code the extension runs).
+// A failing test is a defect. Run: npm run test:core
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,16 +9,16 @@ import { applyTransform } from '../src/core/transforms.js';
 
 const fixture = name => fs.readFileSync(path.join(import.meta.dirname, 'fixtures', name), 'utf8');
 const changes = d => d.filter(p => p.added || p.removed);
-// Same shape the API tests used ({ status, json }), so each case reads exactly as before.
-const run = fn => { try { return { status: 200, json: fn() }; } catch (e) {
-  if (e.name !== 'InputError') throw e; return { status: e.status, json: { error: e.message } }; } };
+// { ok, json }: json is the result, or { error } for input the user has to fix.
+const run = fn => { try { return { ok: true, json: fn() }; } catch (e) {
+  if (e.name !== 'InputError') throw e; return { ok: false, json: { error: e.message } }; } };
 const diff = async body => run(() => computeDiff(body));
 const transform = async (text, t) => run(() => ({ result: applyTransform(text, t) }));
 
 describe('Diff modes — core behaviour', () => {
   it('TC-01 chars: detects a single changed character', async () => {
     const r = await diff({ textA: 'version 1.2.0', textB: 'version 1.3.0', mode: 'chars' });
-    assert.equal(r.status, 200);
+    assert.ok(r.ok);
     assert.deepEqual(changes(r.json.diff).map(p => p.value), ['2', '3']);
   });
 
@@ -114,18 +114,18 @@ describe('Options and real-world input', () => {
 describe('Input validation and error handling', () => {
   it('TC-16 non-string input is refused with a clear message (not a crash)', async () => {
     const r = await diff({ textA: 12345, textB: 'abc', mode: 'chars' });
-    assert.equal(r.status, 400, `got ${r.status}`);
+    assert.equal(r.ok, false);
   });
 
   it('TC-17 unknown mode is rejected, not silently treated as chars', async () => {
     const r = await diff({ textA: 'a', textB: 'b', mode: 'paragraphs' });
-    assert.equal(r.status, 400, `got ${r.status}`);
+    assert.equal(r.ok, false);
   });
 
   it('TC-19 input over the 10 MB limit is refused with a clear message', async () => {
     const big = 'x'.repeat(10.5 * 1024 * 1024);
     const r = await diff({ textA: big, textB: 'y' });
-    assert.equal(r.status, 413);
+    assert.equal(r.ok, false);
     assert.match(r.json.error, /10 MB/);
   });
 });
@@ -135,17 +135,8 @@ describe('Transforms', () => {
     ['trim', '  hi  ', 'hi'],
     ['trimLines', '  a  \n  b ', 'a\nb'],
     ['removeBlankLines', 'a\n\n \nb', 'a\nb'],
-    ['linebreaksToSpaces', 'a\nb\n\nc', 'a b c'],
-    ['spacesToLinebreaks', 'a b  c', 'a\nb\nc'],
-    ['uppercase', 'abc', 'ABC'],
-    ['lowercase', 'ABC', 'abc'],
-    ['titlecase', 'hello wORLD', 'Hello World'],
     ['sortAsc', 'b\na\nc', 'a\nb\nc'],
-    ['sortDesc', 'b\na\nc', 'c\nb\na'],
     ['removeDuplicates', 'a\nb\na', 'a\nb'],
-    ['reverseLines', 'a\nb\nc', 'c\nb\na'],
-    ['reverseText', 'abc', 'cba'],
-    ['removeExtraSpaces', 'a   b  c', 'a b c'],
   ];
   for (const [t, input, expected] of cases) {
     it(`TC-20 ${t}`, async () => {
@@ -162,7 +153,7 @@ describe('Transforms', () => {
   });
 
   it('TC-24 transform with no text returns empty result', async () => {
-    const r = await transform(undefined, 'uppercase');
+    const r = await transform(undefined, 'trim');
     assert.equal(r.json.result, '');
   });
 });
@@ -175,14 +166,14 @@ describe('Performance', () => {
     const r = run(() => computeDiff({ textA: a, textB: b, mode: 'chars' }));
     const ms = Date.now() - t0;
     assert.ok(ms < 5000, `took ${ms} ms`);
-    assert.ok(r.status === 200 || (r.status === 422 && r.json.error), `unexpected ${r.status}`);
+    assert.ok(r.ok || r.json.error, 'neither a result nor a message');
   });
 });
 
 describe('Transforms: errors', () => {
   it('TC-40 an unknown transform is refused with a clear message', async () => {
     const r = await transform('x', 'shout');
-    assert.equal(r.status, 400);
+    assert.equal(r.ok, false);
     assert.match(r.json.error, /Unknown transform/);
   });
 });
@@ -191,8 +182,53 @@ describe('Similarity rounding', () => {
   it('TC-39 a tiny difference in a large text is never reported as 100% similar', async () => {
     const big = 'The quick brown fox jumps over the lazy dog. '.repeat(4000);
     const r = await diff({ textA: big, textB: big + '!', mode: 'chars' });
-    assert.equal(r.status, 200);
+    assert.ok(r.ok);
     assert.ok(r.json.stats.added > 0);
     assert.equal(r.json.stats.similarity, 99);
+  });
+});
+
+describe('Audit fixes', () => {
+  it('TC-41 JSON: big integers that differ only past 15 digits are reported, not rounded to equal', async () => {
+    const r = await diff({ textA: '{"id": 12345678901234567890}', textB: '{"id": 12345678901234567891}', mode: 'json' });
+    assert.ok(r.ok);
+    assert.deepEqual(changes(r.json.diff).map(p => p.value.trim()), ['"id": 12345678901234567890', '"id": 12345678901234567891']);
+    assert.ok(r.json.stats.similarity < 100);
+  });
+
+  it('TC-42 JSON: long decimals and out-of-range numbers are kept as written; ordinary numbers and strings are untouched', async () => {
+    const r = await diff({ textA: '{"b": 1e400, "a": 0.12345678901234567, "s": "12345678901234567890", "n": -2.5e3}',
+                           textB: '{"a": 0.12345678901234568, "b": 1e400, "n": -2500, "s": "12345678901234567890"}', mode: 'json' });
+    const shown = r.json.diff.map(p => p.value).join('');
+    assert.match(shown, /"b": 1e400/, '1e400 was turned into null');
+    assert.match(shown, /"s": "12345678901234567890"/, 'a string that looks like a number was changed');
+    assert.deepEqual(changes(r.json.diff).map(p => p.value.trim()), ['"a": 0.12345678901234567,', '"a": 0.12345678901234568,']);
+    // Same value, different spelling (-2.5e3 vs -2500): still equal, as before.
+    assert.ok(!changes(r.json.diff).some(p => p.value.includes('"n"')));
+  });
+
+  it('TC-44 Lines mode: thousands of changed lines give a result (compared by position), not an error', () => {
+    const n = 5000;
+    const a = Array.from({ length: n }, (_, i) => `line ${i} alpha beta ${(i * 7919) % 1000}`).join('\n') + '\nsame end\n';
+    const b = Array.from({ length: n }, (_, i) => `line ${i} alpha BETA ${(i * 104729) % 1000}`).join('\n') + '\nextra\nsame end\n';
+    const t0 = Date.now();
+    const r = run(() => computeDiff({ textA: a, textB: b, mode: 'lines' }));
+    assert.ok(Date.now() - t0 < 5000, `took ${Date.now() - t0} ms`);
+    assert.ok(r.ok, r.json.error);
+    // Only an exact alignment needs no warning; the fallback must say what it did.
+    if (r.json.warning) assert.match(r.json.warning, /by position/);
+    // The parts still rebuild both texts exactly.
+    const d = r.json.diff;
+    assert.equal(d.filter(p => !p.added).map(p => p.value).join(''), a);
+    assert.equal(d.filter(p => !p.removed).map(p => p.value).join(''), b);
+    assert.ok(d.at(-1).value === 'same end\n' && !d.at(-1).added && !d.at(-1).removed, 'shared last line not kept as unchanged');
+  });
+
+  it('TC-45 the message for a timed-out Words/Characters compare still suggests Lines mode, which now always finishes', () => {
+    let a = '', b = '';
+    for (let i = 0; i < 200000; i++) { a += String.fromCharCode(97 + (i * 7) % 26); b += String.fromCharCode(97 + (i * 11) % 26); }
+    const r = run(() => computeDiff({ textA: a, textB: b, mode: 'chars' }));
+    if (!r.ok) assert.match(r.json.error, /Lines mode/);
+    assert.ok(run(() => computeDiff({ textA: a, textB: b, mode: 'lines' })).ok);
   });
 });

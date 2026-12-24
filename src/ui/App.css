@@ -320,7 +320,7 @@ body.is-resizing, body.is-resizing * { cursor: row-resize !important; user-selec
   font-size: 11px;
   font-weight: 500;
   color: rgba(245,242,235,0.68);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
 }
 
 .panel-actions {
@@ -346,11 +346,6 @@ body.is-resizing, body.is-resizing * { cursor: row-resize !important; user-selec
 .icon-btn:hover {
   background: rgba(245,242,235,0.16);
   color: var(--paper);
-}
-
-.icon-btn.danger:hover {
-  background: rgba(232,68,10,0.25);
-  color: var(--accent);
 }
 
 .panel-body {
@@ -490,11 +485,6 @@ textarea::placeholder {
   animation: dropIn 0.12s ease;
 }
 
-.dropdown-right {
-  left: auto;
-  right: 0;
-}
-
 /* Opens upwards when there is not enough room below the button. */
 .dropdown-up {
   top: auto;
@@ -550,7 +540,7 @@ textarea::placeholder {
 
 .dropdown-item kbd {
   margin-left: auto;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
   padding: 1px 6px;
   background: rgba(245,242,235,0.1);
@@ -629,7 +619,7 @@ textarea::placeholder {
 
 .summary-hint kbd,
 .compare-btn kbd {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   padding: 1px 5px;
   border-radius: 4px;
@@ -641,11 +631,11 @@ textarea::placeholder {
   display: inline-flex;
   align-items: baseline;
   gap: 14px;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-.summary { font-family: 'Syne', sans-serif; align-items: center; gap: 8px; }
+.summary { font-family: var(--font-ui); align-items: center; gap: 8px; }
 .summary strong { color: var(--paper); font-weight: 700; }
 .summary-diff { color: #fca5a5 !important; }        /* mismatch red, ≈ 10:1 on --ink */
 .summary-ok { color: #6ee7a0; }                     /* ≈ 11:1 on --ink */
@@ -860,7 +850,7 @@ mark {
   min-width: 40px;
   padding: 3px 8px;
   text-align: right;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.7;
   color: var(--ink-60);
@@ -871,7 +861,7 @@ mark {
 .split-sign {
   padding: 3px 0;
   text-align: center;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.7;
   user-select: none;
@@ -1148,7 +1138,7 @@ mark {
 .shortcuts-table td { padding: 6px 0; border-bottom: 1px solid var(--ink-08); vertical-align: middle; }
 .shortcuts-table td:first-child { width: 42%; padding-right: 12px; }
 .shortcuts-table kbd {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   padding: 2px 7px;
   border-radius: 5px;

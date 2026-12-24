@@ -1,6 +1,6 @@
 # DiffLens — Text Compare (browser extension)
 
-Compare two texts side by side, privately. DiffLens runs entirely in the browser: **no server, no network requests, texts are never stored**.
+Compare two texts side by side, privately. DiffLens runs entirely inside the extension: **no network requests, texts are never stored**.
 
 It ships as:
 
@@ -8,21 +8,20 @@ It ships as:
 |---|---|---|
 | Chrome / Edge extension | `dist/chrome` + `dist/difflens-chrome-<version>.zip` | Chrome Web Store, Edge Add-ons, company-wide install |
 | Firefox extension | `dist/firefox` + `dist/difflens-firefox-<version>.zip` | addons.mozilla.org |
-| Web page | `dist/web` | Any static web host (no backend) |
 
-All three use the same UI and the same diff engine.
+Both use the same UI and the same diff engine.
 
 ## What users get
 
 - **Toolbar button** (or **Alt+Shift+D**) opens DiffLens **full screen in its own tab**, or switches to it if it's already open.
 - **Prefer it docked?** Right-click the toolbar button → *Open DiffLens in the side panel* (Chrome/Edge) or *sidebar* (Firefox), next to the page being read. The ↗ button in the panel opens the full tab.
 - **Right-click any selected text** → *Compare selection as Original*, then select the other version → *Compare selection as Modified*. DiffLens fills both sides and compares straight away. Line breaks are kept, and selections inside text boxes work too.
-- Everything from the web app:
+- In the DiffLens page:
   - 5 modes (characters, words, lines, sentences, JSON)
   - ignore case and ignore spaces
   - split or unified view, with only the differences marked
   - F7 / Shift+F7 to jump between changes
-  - resizable split, drag-and-drop files, one-click transforms for both texts with Undo
+  - resizable split, drag-and-drop files, clean-up transforms for both texts (trim, blank lines, sort, dedupe) with Undo
   - export
   - keyboard shortcuts (press **?** to see them)
   - fully accessible
@@ -30,7 +29,7 @@ All three use the same UI and the same diff engine.
 
 ## Privacy and permissions
 
-- The diff runs in the page, and large texts run on a Web Worker. The build is checked by test E-03 for `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `EventSource`, `eval` and remote `src`/`href`/`url()`. **None are present.** Fonts are bundled.
+- The diff runs in the page, and large texts run on a Web Worker. The build is checked by test E-03 for `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `EventSource`, `eval` and remote `src`/`href`/`url()`. **None are present.** It uses the system's own fonts, so nothing is downloaded.
 - No content scripts and no host permissions: DiffLens can't see any website until the user right-clicks a selection on it.
 
 | Permission | Why (use this text for store review) |
@@ -46,13 +45,12 @@ Requires **Node.js 22 or newer** (see `.nvmrc`).
 
 ```bash
 npm install
-npm run build          # builds dist/chrome, dist/firefox, dist/web and the two zips
+npm run build          # builds dist/chrome, dist/firefox and the two zips
 ```
 
 - **Chrome:** `chrome://extensions` → turn on *Developer mode* → *Load unpacked* → choose `dist/chrome`
 - **Edge:** `edge://extensions` → *Developer mode* → *Load unpacked* → `dist/chrome`
 - **Firefox:** `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on…* → choose `dist/firefox/manifest.json`
-- **Web page only:** `npm run dev`, then open the URL it prints and add `/app.html`
 
 ## Tests
 
@@ -60,7 +58,7 @@ npm run build          # builds dist/chrome, dist/firefox, dist/web and the two 
 npm run build
 npm test               # all suites (about 1 minute)
 npm run test:core      # diff engine (Node only)
-npm run test:ui        # 50 UI tests in headless Chrome/Edge against dist/web
+npm run test:ui        # UI tests on the extension page (dist/chrome) in headless Chrome/Edge
 npm run test:ext       # loads dist/chrome as a real extension in Chrome AND Edge
 ```
 
@@ -89,7 +87,7 @@ Recent Chrome and Edge ignore `--load-extension`, so the extension tests load th
 ## Project layout
 
 ```
-app.html                 the one page: full tab, side panel (?view=panel) and web
+app.html                 the one page: full tab and side panel (?view=panel)
 src/core/                diff engine: diffCore.js, transforms.js, engine.js (+ Web Worker)
 src/ui/                  React UI (App.jsx, App.css, index.css, main.jsx)
 src/platform/            settings storage, selections from the menu, open-in-tab

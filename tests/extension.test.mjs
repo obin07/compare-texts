@@ -41,10 +41,10 @@ describe('Packages for the stores', () => {
   });
 
   it('E-03 the code makes no network requests and loads nothing remote (store rule + privacy promise)', () => {
-    for (const target of ['chrome', 'firefox', 'web']) {
+    for (const target of ['chrome', 'firefox']) {
       const dir = path.join(DIST, target);
       const files = fs.readdirSync(path.join(dir, 'assets')).filter(f => /\.(js|css)$/.test(f)).map(f => path.join(dir, 'assets', f));
-      if (target !== 'web') files.push(path.join(dir, 'background.js'));
+      files.push(path.join(dir, 'background.js'));
       files.push(path.join(dir, 'app.html'));
       for (const f of files) {
         const src = fs.readFileSync(f, 'utf8');
@@ -83,7 +83,7 @@ let port = 9350;
 
 for (const [name, browserPath] of BROWSERS) {
   describe(`Live in ${name}`, () => {
-    let b, sw, extId, web;
+    let b, sw, extId, pages;
     const appUrl = q => `chrome-extension://${extId}/app.html${q || ''}`;
 
     // Open a page and wait until it has loaded.
@@ -105,7 +105,7 @@ for (const [name, browserPath] of BROWSERS) {
     const appTabs = async () => (await b.targets()).filter(t => t.type === 'page' && t.url.startsWith(`chrome-extension://${extId}/app.html`));
 
     before(async () => {
-      web = await startStatic(3990 + BROWSERS.findIndex(x => x[0] === name), path.join(ROOT, 'tests', 'pages'));
+      pages = await startStatic(3990 + BROWSERS.findIndex(x => x[0] === name));
       b = await launch({ browserPath, port: port++, extensionPath: path.join(DIST, 'chrome') });
       extId = b.extensionId;
       let target;
@@ -125,7 +125,7 @@ for (const [name, browserPath] of BROWSERS) {
       assert.ok(ready, 'background script did not finish loading');
       await sleep(300); // let onInstalled finish creating the menus
     });
-    after(() => { b?.close(); web?.proc.kill(); });
+    after(() => { b?.close(); pages?.proc.kill(); });
 
     it('E-10 installs: the background worker runs and is our extension', async () => {
       assert.equal(await sw.eval(`chrome.runtime.getManifest().short_name`), 'DiffLens');
@@ -179,7 +179,7 @@ for (const [name, browserPath] of BROWSERS) {
 
     it('E-14 the reader keeps line breaks in page selections and reads selections inside text boxes', async () => {
       const src = await sw.eval(`globalThis.__difflens.selectionInPage.toString()`);
-      const page = await open(`${web.base.replace('app.html', 'source.html')}`);
+      const page = await open(`${pages.base}`);
       const para = await page.eval(`(() => { const r = document.createRange(); r.selectNodeContents(document.getElementById('para'));
         getSelection().removeAllRanges(); getSelection().addRange(r); return (${src})(); })()`);
       assert.equal(para, 'Payment is due within 30 days.\nLate fees apply after 45 days.');
@@ -190,7 +190,7 @@ for (const [name, browserPath] of BROWSERS) {
 
     it('E-15 "Compare selection as Original", then "as Modified", fill one DiffLens page and compare', async () => {
       for (const t of await appTabs()) await b.browser.send('Target.closeTarget', { targetId: t.targetId });
-      const tab = await sw.eval(`chrome.tabs.create({ url: '${web.base.replace('app.html', 'source.html')}' })`);
+      const tab = await sw.eval(`chrome.tabs.create({ url: '${pages.base}' })`);
       await sleep(800);
       // A real right-click passes the tab with its title (access granted by the click via activeTab).
       const menuTab = { ...tab, title: 'Contract v1 — test page' };

@@ -1,18 +1,17 @@
 import React, { useState, useCallback, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
 import {
-  ArrowLeftRight, Copy, WrapText, CaseSensitive,
-  SortAsc, SortDesc, AlignLeft, Scissors, RotateCcw,
+  ArrowLeftRight, Copy, SortAsc, AlignLeft, Scissors,
   ChevronDown, Download, Upload,
   CheckCircle2, AlertCircle, Minus, Plus, Equal,
-  ArrowDownUp, Space, FileText, Zap,
-  CaseUpper, CaseLower, List, RefreshCw, Hash, Columns, Rows, Wand2, Eraser,
+  FileText, Zap, List, RefreshCw, Hash, Columns, Rows, Wand2, Eraser,
   ChevronUp, Keyboard, X, ExternalLink
 } from 'lucide-react';
 import * as Diff from 'diff';
 import './App.css';
 import { compare } from '../core/engine.js';
 import { applyTransform } from '../core/transforms.js';
-import { getPref, setPref, isExtension, isPanel, onIncomingText, openFullTab } from '../platform/index.js';
+import { canonicalJson, graphemeDiff } from '../core/diffCore.js';
+import { getPref, setPref, isPanel, onIncomingText, openFullTab } from '../platform/index.js';
 
 const DIFF_MODES = [
   { value: 'chars', label: 'Characters' },
@@ -27,10 +26,7 @@ const DIFF_MODES = [
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const SHORTCUTS = {
   trim: { code: 'Space', key: 'Space' },
-  uppercase: { code: 'KeyU', key: 'U' },
-  lowercase: { code: 'KeyL', key: 'L' },
   sortAsc: { code: 'ArrowUp', key: '↑' },
-  sortDesc: { code: 'ArrowDown', key: '↓' },
 };
 const shortcutLabel = id => SHORTCUTS[id] && (IS_MAC ? `⇧⌘${SHORTCUTS[id].key}` : `Ctrl+Shift+${SHORTCUTS[id].key}`);
 
@@ -45,22 +41,11 @@ const TRANSFORMS = [
   { group: 'Whitespace', items: [
     { id: 'trim', label: 'Trim', icon: Scissors, shortcut: shortcutLabel('trim') },
     { id: 'trimLines', label: 'Trim Lines', icon: AlignLeft },
-    { id: 'removeExtraSpaces', label: 'Remove Extra Spaces', icon: Space },
     { id: 'removeBlankLines', label: 'Remove Blank Lines', icon: Minus },
-    { id: 'linebreaksToSpaces', label: 'Linebreaks → Spaces', icon: WrapText },
-    { id: 'spacesToLinebreaks', label: 'Spaces → Linebreaks', icon: List },
-  ]},
-  { group: 'Case', items: [
-    { id: 'uppercase', label: 'UPPERCASE', icon: CaseUpper, shortcut: shortcutLabel('uppercase') },
-    { id: 'lowercase', label: 'lowercase', icon: CaseLower, shortcut: shortcutLabel('lowercase') },
-    { id: 'titlecase', label: 'Title Case', icon: CaseSensitive },
   ]},
   { group: 'Lines', items: [
     { id: 'sortAsc', label: 'Sort A → Z', icon: SortAsc, shortcut: shortcutLabel('sortAsc') },
-    { id: 'sortDesc', label: 'Sort Z → A', icon: SortDesc, shortcut: shortcutLabel('sortDesc') },
     { id: 'removeDuplicates', label: 'Remove Duplicates', icon: RefreshCw },
-    { id: 'reverseLines', label: 'Reverse Lines', icon: ArrowDownUp },
-    { id: 'reverseText', label: 'Reverse Text', icon: RotateCcw },
   ]},
 ];
 
@@ -68,7 +53,7 @@ const TRANSFORMS_LABEL = Object.fromEntries(TRANSFORMS.flatMap(g => g.items).map
 
 let toastSeq = 0;
 
-// Settings are remembered between visits (storage.sync in the extension, localStorage on the web).
+// Settings are remembered between visits (storage.sync).
 // The texts themselves are never stored.
 function usePersistentState(name, initial, valid = () => true) {
   const [value, setValue] = useState(() => {
@@ -435,7 +420,7 @@ function TextPanel({ label, value, onChange, onTransform, onCopy, onFileDrop, re
   );
 }
 
-function DiffView({ diff, mode, showEqual, stats }) {
+function DiffView({ diff, mode, showEqual }) {
   if (!diff || diff.length === 0) {
     return (
       <div className="diff-empty">
@@ -484,32 +469,13 @@ function DiffView({ diff, mode, showEqual, stats }) {
 
 const toLines = (v) => (v.endsWith('\n') ? v.slice(0, -1) : v).split('\n');
 
-// Character diff over grapheme clusters, so emoji / accents are never split in half.
-const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter() : null;
-const graphemeDiff = new Diff.Diff();
-graphemeDiff.tokenize = s => (segmenter ? Array.from(segmenter.segment(s), x => x.segment) : Array.from(s));
-graphemeDiff.join = chars => chars.join('');
-graphemeDiff.removeEmpty = tokens => tokens;
-
-// JSON.stringify with object keys sorted, so key order never counts as a change.
-function sortedJson(value) {
-  const sort = v => {
-    if (Array.isArray(v)) return v.map(sort);
-    if (v && typeof v === 'object') {
-      return Object.keys(v).sort().reduce((o, k) => { o[k] = sort(v[k]); return o; }, {});
-    }
-    return v;
-  };
-  return JSON.stringify(sort(value), null, 2);
-}
-
-// Same normalisation the server applies, so split and unified views agree.
+// Same normalisation the engine applies, so split and unified views agree.
 // Case is NOT changed here: ignoreCase is handled by the diff, so the user's text is shown as typed.
 function normalize(text, { mode, ignoreWhitespace }) {
   let t = (text || '').replace(/\r\n?/g, '\n');
   if (ignoreWhitespace) t = t.replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').trim();
   if (mode === 'json') {
-    try { t = sortedJson(JSON.parse(t)); } catch (e) { /* not JSON: compare as text */ }
+    try { t = canonicalJson(t); } catch (e) { /* not JSON: compare as text */ }
   }
   return t;
 }
@@ -936,7 +902,10 @@ export default function App() {
 
   const handleCopy = useCallback((side) => {
     const text = side === 'A' ? textA : textB;
-    navigator.clipboard.writeText(text).then(() => addToast('Copied to clipboard!'));
+    const failed = () => addToast('Could not copy: the browser blocked access to the clipboard.', 'error');
+    try {
+      navigator.clipboard.writeText(text).then(() => addToast('Copied to clipboard!'), failed);
+    } catch (e) { failed(); }
   }, [textA, textB, addToast]);
 
   // Load a file (picked or dropped) into one side. Big or binary files are refused.
@@ -993,7 +962,7 @@ export default function App() {
     if (!diff || !compared) return;
     // Built from the same rows as the split view, so the file matches the screen.
     const label = DIFF_MODES.find(m => m.value === compared.mode)?.label || compared.mode;
-    let output = `TextDiff Report\nGenerated: ${new Date().toLocaleString()}\nMode: ${label}\nSimilarity: ${stats?.similarity}%\n\n`;
+    let output = `DiffLens Report\nGenerated: ${new Date().toLocaleString()}\nMode: ${label}\nSimilarity: ${stats?.similarity}%\n\n`;
     output += '='.repeat(60) + '\n';
     for (const row of rows || []) {
       if (row.type === 'equal') output += `  ${row.left}\n`;
@@ -1077,7 +1046,7 @@ export default function App() {
           >
             <Keyboard size={16} aria-hidden="true" />
           </button>
-          {isExtension && isPanel && (
+          {isPanel && (
             <button type="button" className="help-btn" onClick={openFullTab}
               aria-label="Open DiffLens in a full tab" title="Open in a full tab">
               <ExternalLink size={16} aria-hidden="true" />
@@ -1210,7 +1179,7 @@ export default function App() {
           <div className="results-body" aria-busy={loading}>
             {viewMode === 'split'
               ? <SplitDiffView rows={rows} showEqual={showEqual} current={changes[hunkIdx]} />
-              : <DiffView diff={diff} mode={compared?.mode || mode} showEqual={showEqual} stats={stats} />}
+              : <DiffView diff={diff} mode={compared?.mode || mode} showEqual={showEqual} />}
           </div>
         )}
       </section>

@@ -1,4 +1,7 @@
 :root {
+  /* The system's own fonts: nothing to download or bundle. */
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
   --ink: #0d0d0d;
   --paper: #f5f2eb;
   /* Output surface: warm and a touch deeper than --paper, so it is easy on the eyes
@@ -31,7 +34,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--font-ui);
   background: var(--paper);
   color: var(--ink);
   min-height: 100vh;
@@ -45,7 +48,7 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: var(--ink-60); }
 
 textarea {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   line-height: 1.7;
   resize: none;
@@ -57,7 +60,7 @@ textarea {
 }
 
 button {
-  font-family: 'Syne', sans-serif;
+  font-family: var(--font-ui);
   cursor: pointer;
   border: none;
 }
@@ -95,4 +98,4 @@ textarea:focus-visible {
   }
 }
 
-.mono { font-family: 'JetBrains Mono', monospace; }
+.mono { font-family: var(--font-mono); }

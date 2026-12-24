@@ -29,11 +29,11 @@ export function compare(body, { signal } = {}) {
     };
     const onAbort = () => finish(reject, abortError());
     const kill = setTimeout(() => finish(reject,
-      new InputError('Comparison took too long. Try Lines mode, or compare smaller sections.', 422)), WORKER_KILL_MS);
+      new InputError('Comparison took too long. Try Lines mode, or compare smaller sections.')), WORKER_KILL_MS);
     signal?.addEventListener('abort', onAbort);
     worker.onmessage = ({ data }) => {
       if (data.ok) finish(resolve, data.result);
-      else finish(reject, data.input ? new InputError(data.error, data.status) : new Error(data.error));
+      else finish(reject, data.input ? new InputError(data.error) : new Error(data.error));
     };
     worker.onerror = (e) => finish(reject, new Error(e.message || 'The comparison worker failed.'));
     worker.postMessage(body);
