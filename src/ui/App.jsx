@@ -38,14 +38,14 @@ const VIEW_MODES = [
 ];
 
 const TRANSFORMS = [
-  { group: 'Whitespace', items: [
-    { id: 'trim', label: 'Trim', icon: Scissors, shortcut: shortcutLabel('trim') },
-    { id: 'trimLines', label: 'Trim Lines', icon: AlignLeft },
-    { id: 'removeBlankLines', label: 'Remove Blank Lines', icon: Minus },
+  { group: 'Spaces', items: [
+    { id: 'trim', label: 'Trim start and end', icon: Scissors, shortcut: shortcutLabel('trim') },
+    { id: 'trimLines', label: 'Trim each line', icon: AlignLeft },
+    { id: 'removeBlankLines', label: 'Remove blank lines', icon: Minus },
   ]},
   { group: 'Lines', items: [
     { id: 'sortAsc', label: 'Sort A → Z', icon: SortAsc, shortcut: shortcutLabel('sortAsc') },
-    { id: 'removeDuplicates', label: 'Remove Duplicates', icon: RefreshCw },
+    { id: 'removeDuplicates', label: 'Remove duplicate lines', icon: RefreshCw },
   ]},
 ];
 
@@ -228,7 +228,7 @@ function Toast({ id, message, type, action, onClose }) {
   );
 }
 
-// One Transform menu that applies the chosen transform to BOTH texts.
+// The Clean up menu: applies the chosen transform to BOTH texts.
 function TransformDropdown({ onTransform, disabled }) {
   const [open, setOpen] = useState(false);
   const [up, setUp] = useState(false);
@@ -315,7 +315,7 @@ function TransformDropdown({ onTransform, disabled }) {
   );
 }
 
-// onTransform here comes from the shortcuts and applies to both texts, like the bar's Transform menu.
+// onTransform here comes from the shortcuts and applies to both texts, like the bar's Clean up menu.
 function TextPanel({ label, value, onChange, onTransform, onCopy, onFileDrop, registerBody, onBodyScroll, side, charCount, lineCount }) {
   const fileRef = useRef();
   const taRef = useRef();
@@ -367,7 +367,7 @@ function TextPanel({ label, value, onChange, onTransform, onCopy, onFileDrop, re
           <span className="meta-stat"><Hash size={10} aria-hidden="true" />{charCount} chars</span>
           <span className="meta-stat"><List size={10} aria-hidden="true" />{lineCount} lines</span>
         </div>
-        {/* Side-specific actions only; Transform and Clear act on both texts from the action bar. */}
+        {/* Side-specific actions only; Clean up and Clear act on both texts from the action bar. */}
         <div className="panel-actions">
           <button type="button" className="icon-btn" onClick={() => fileRef.current.click()} title="Load file" aria-label={`Load file into ${label}`}>
             <Upload size={14} aria-hidden="true" />
@@ -878,7 +878,7 @@ export default function App() {
   // One action, both texts: apply the transform to Original and Modified together.
   const handleTransformBoth = useCallback(async (transformId) => {
     const { textA: a, textB: b, hasResult } = latest.current;
-    if (!a && !b) { addToast('Nothing to transform. Both texts are empty.', 'error'); return; }
+    if (!a && !b) { addToast('Nothing to clean up. Both texts are empty.', 'error'); return; }
     const name = TRANSFORMS.flatMap(g => g.items).find(i => i.id === transformId)?.label || transformId;
     let next;
     try {
@@ -1103,7 +1103,7 @@ export default function App() {
       {/* Action bar: primary actions on the left, result summary, then view settings */}
       <section className="results-area" aria-label="Comparison result">
         {/* Three columns, in visual and Tab order:
-            [Swap][Transform][Clear] (both texts) + summary | Compare (centred) | view settings */}
+            [Swap][Clean up][Clear] (both texts) + summary | Compare (centred) | view settings */}
         <div className="results-header">
           <div className="bar-left">
             <div className="input-tools" role="group" aria-label="Edit both texts">

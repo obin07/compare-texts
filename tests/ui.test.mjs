@@ -141,7 +141,7 @@ describe('Workflow and state', opts, () => {
     assert.match(report, /^\+\s*$/m, `blank added line missing from report:\n${report}`);
   });
 
-  it('UI-09 the sort shortcut shown in the Transform menu actually sorts lines A→Z', async () => {
+  it('UI-09 the sort shortcut shown in the Clean up menu actually sorts lines A→Z', async () => {
     await reload();
     await setText(0, 'c\na\nb'); // the menu is disabled while both texts are empty
     // What the menu advertises must be what works.
@@ -180,7 +180,7 @@ describe('Workflow and state', opts, () => {
 });
 
 describe('Regression: options', opts, () => {
-  it('UI-14 Ignore Case: each side keeps its own capitals and case-only changes are not flagged', async () => {
+  it('UI-14 Ignore case: each side keeps its own capitals and case-only changes are not flagged', async () => {
     await reload();
     await setText(0, 'Hello World\nSecond Line');
     await setText(1, 'hello world\nSecond line changed');
@@ -313,7 +313,7 @@ describe('Single point for editing both texts', opts, () => {
   const openTransform = async () => { await js(`document.querySelector('.dropdown-wrap button').click()`); await sleep(150); };
   const pick = label => js(`[...document.querySelectorAll('.dropdown-item')].find(b => b.textContent.includes(${JSON.stringify(label)})).click()`);
 
-  it('UI-30 panels no longer have their own Transform or Clear; there is one of each in the action bar', async () => {
+  it('UI-30 panels no longer have their own Clean up or Clear; there is one of each in the action bar', async () => {
     await reload();
     assert.equal(await js(`document.querySelectorAll('.panel .dropdown-wrap, .panel .danger').length`), 0);
     assert.equal(await js(`document.querySelectorAll('.results-header .dropdown-wrap').length`), 1);
@@ -322,11 +322,11 @@ describe('Single point for editing both texts', opts, () => {
     assert.equal(await js(`document.querySelectorAll('.panel [aria-label^="Load file"], .panel [aria-label^="Copy"]').length`), 4);
   });
 
-  it('UI-31 one Transform choice changes Original and Modified together, and Undo restores both', async () => {
+  it('UI-31 one Clean up choice changes Original and Modified together, and Undo restores both', async () => {
     await reload();
     await setText(0, 'a\na\nb'); await setText(1, 'x\nx');
     await openTransform();
-    await pick('Remove Duplicates');
+    await pick('Remove duplicate lines');
     assert.ok(await waitFor(`document.querySelectorAll('textarea')[1].value === 'x'`));
     assert.deepEqual(await values(), ['a\nb', 'x']);
     await js(`[...document.querySelectorAll('.toast-action')].find(b => b.textContent === 'Undo').click()`);
@@ -361,7 +361,7 @@ describe('Single point for editing both texts', opts, () => {
     assert.deepEqual(await values(), ['a\nb\nc', 'y\nz']);
   });
 
-  it('UI-35 Transform and Clear are disabled while both texts are empty', async () => {
+  it('UI-35 Clean up and Clear are disabled while both texts are empty', async () => {
     await reload();
     assert.deepEqual(await js(`[document.querySelector('.dropdown-wrap button').disabled, document.querySelector('.clear-btn').disabled]`), [true, true]);
   });
@@ -483,7 +483,7 @@ describe('Final touch: long text, navigation, files, preferences', opts, () => {
     assert.equal(await count(), '1 of 2');
   });
 
-  it('UI-38 F7 from the Unified view switches to Split to show the change', async () => {
+  it('UI-38 F7 from the Inline view switches to Side by side to show the change', async () => {
     await load(0, 'a\nb\nc', 'a\nB\nc', 'Words');
     await clickView('Inline');
     await sleep(100);

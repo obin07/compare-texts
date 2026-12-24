@@ -480,6 +480,8 @@ textarea::placeholder {
   top: calc(100% + 6px);
   left: 0;
   min-width: 220px;
+  width: max-content;
+  max-width: min(340px, calc(100vw - 24px));
   background: var(--bar);
   border: 1px solid var(--bar-line);
   border-radius: 10px;

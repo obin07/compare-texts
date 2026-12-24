@@ -17,15 +17,24 @@ Both use the same UI and the same diff engine.
 - **Prefer it docked?** Right-click the toolbar button → *Open Kiratimma in the side panel* (Chrome/Edge) or *sidebar* (Firefox), next to the page being read. The ↗ button in the panel opens the full tab.
 - **Right-click any selected text** → *Compare selection as Original*, then select the other version → *Compare selection as Modified*. Kiratimma fills both sides and compares straight away. Line breaks are kept, and selections inside text boxes work too.
 - In the Kiratimma page:
-  - 5 modes (characters, words, lines, sentences, JSON)
-  - ignore case and ignore spaces
-  - split or unified view, with only the differences marked
-  - F7 / Shift+F7 to jump between changes
-  - resizable split, drag-and-drop files, clean-up transforms for both texts (trim, blank lines, sort, dedupe) with Undo
-  - export
-  - keyboard shortcuts (press **?** to see them)
-  - fully accessible
+  - **5 modes:** characters, words, lines, sentences, JSON. JSON mode compares the data, not the formatting, and keeps very large or very precise numbers exactly as written.
+  - **Ignore case** and **Ignore spaces**
+  - **Live:** compares by itself as you type, about half a second after you stop. Off by default; **Compare** (Ctrl+Enter, ⌘+Enter on Mac) does it on demand.
+  - **Side by side** or **Inline** view. Removed text is red with −, added text is green with +, and the summary shows counts such as *+2 −3 · 3 lines differ*.
+  - **F7 / Shift+F7** to jump between changes. The current one is outlined in blue.
+  - **Clean up** both texts at once: trim spaces (at the start and end, or on each line), remove blank lines, sort A → Z, remove duplicate lines. Each has Undo.
+  - Resizable split, drag-and-drop files, copy, and **Export** as a text report
+  - Keyboard shortcuts (press **?** to see them)
 - **Settings follow the user** across their devices (`storage.sync`). Texts don't.
+
+## Look and accessibility
+
+- Soft grey background, dark bars, one blue for the main action. Every text and control colour meets **WCAG 2.2 AA** contrast (4.5:1 for text, 3:1 for icons, borders and focus rings).
+- **Dark mode** follows the system setting.
+- Changes never rely on colour alone: they also carry + / − signs, bars and underlines.
+- Fully usable by keyboard, with visible focus rings, and announced to screen readers.
+- Uses the system's own fonts, so it looks native on every platform and nothing is downloaded.
+- All colours are tokens at the top of `src/ui/index.css` (light set, then the dark set). Change them there, not in `App.css`.
 
 ## Privacy and permissions
 
@@ -76,7 +85,7 @@ Recent Chrome and Edge ignore `--load-extension`, so the extension tests load th
 
 1. Bump `version` in `package.json`, then run `npm run build` and `npm test`.
 2. **Chrome Web Store:** upload `dist/kiratimma-chrome-<version>.zip` in the developer dashboard. The same zip works for **Edge Add-ons**.
-3. **Firefox (addons.mozilla.org):** first change `browser_specific_settings.gecko.id` in `manifests/firefox.json` from the placeholder `difflens@difflens.local` to an ID you own (for example `difflens@yourdomain.com`). It can't be changed after the first upload. Then upload `dist/kiratimma-firefox-<version>.zip`.
+3. **Firefox (addons.mozilla.org):** first change `browser_specific_settings.gecko.id` in `manifests/firefox.json` from the placeholder `difflens@difflens.local` to an ID you own (for example `kiratimma@yourdomain.com`). It can't be changed after the first upload. Then upload `dist/kiratimma-firefox-<version>.zip`.
 4. **Company-wide (Google Workspace / Chrome Enterprise):** publish the item as **Private** (visible only to your organisation) or Unlisted. An admin then adds it by extension ID under *Devices → Chrome → Apps & extensions* and sets it to **Force install**. Everyone gets it, with no installs to ask people for.
 
 ## Known limitations
@@ -93,7 +102,7 @@ src/ui/                  React UI (App.jsx, App.css, index.css, main.jsx)
 src/platform/            settings storage, selections from the menu, open-in-tab
 src/background/          background script (menus, toolbar button, panel), no imports
 manifests/               chrome.json, firefox.json (version filled in at build)
-public/icons/            16/32/48/128 px icons (regenerate: npm run icons)
+public/icons/            16/32/48/128 px icons: two bars on a blue tile (regenerate: npm run icons)
 scripts/                 build.mjs (build + zip), make-icons.mjs, cdp.mjs (browser driver)
 tests/                   core, ui and extension tests, fixtures, a sample source page
 ```
