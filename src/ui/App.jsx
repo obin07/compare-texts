@@ -4,7 +4,7 @@ import {
   ChevronDown, Download, Upload,
   CheckCircle2, AlertCircle, Minus, Plus, Equal,
   FileText, Zap, List, RefreshCw, Hash, Columns, Rows, Wand2, Eraser,
-  ChevronUp, Keyboard, X, ExternalLink
+  ChevronUp, Keyboard, X, ExternalLink, Lock
 } from 'lucide-react';
 import * as Diff from 'diff';
 import './App.css';
@@ -33,8 +33,8 @@ const shortcutLabel = id => SHORTCUTS[id] && (IS_MAC ? `⇧⌘${SHORTCUTS[id].ke
 const COMPARE_KEY = IS_MAC ? '⌘↵' : 'Ctrl+Enter';
 
 const VIEW_MODES = [
-  { value: 'split', label: 'Split', icon: Columns },
-  { value: 'unified', label: 'Unified', icon: Rows },
+  { value: 'split', label: 'Side by side', icon: Columns },
+  { value: 'unified', label: 'Inline', icon: Rows },
 ];
 
 const TRANSFORMS = [
@@ -278,11 +278,11 @@ function TransformDropdown({ onTransform, disabled }) {
         disabled={disabled}
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label="Transform both texts"
-        title="Apply a transform to Original and Modified"
+        aria-label="Clean up both texts"
+        title="Trim, remove blank lines, sort or remove duplicates in Original and Modified"
       >
         <Wand2 size={14} aria-hidden="true" />
-        <span aria-hidden="true">Transform</span>
+        <span aria-hidden="true">Clean up</span>
         <ChevronDown size={11} className={`chevron ${open ? 'open' : ''}`} aria-hidden="true" />
       </button>
       {open && (
@@ -731,6 +731,8 @@ function ResultSummary({ stats, rows, loading, compareKey }) {
   else if (!stats || !rows) content = <span className="summary-hint">Press <kbd>{compareKey}</kbd> to compare</span>;
   else {
     const differing = rows.filter(r => r.type !== 'equal').length;
+    const linesAdded = rows.filter(r => r.type !== 'equal' && r.rn !== undefined).length;
+    const linesRemoved = rows.filter(r => r.type !== 'equal' && r.ln !== undefined).length;
     const { added, removed, similarity } = stats;
     content = differing === 0 ? (
       <span className="summary">
@@ -740,6 +742,8 @@ function ResultSummary({ stats, rows, loading, compareKey }) {
       </span>
     ) : (
       <span className="summary" title={`${added} characters added, ${removed} removed`}>
+        <span className="summary-chip chip-add" aria-label={`${linesAdded} added`}>+{linesAdded}</span>
+        <span className="summary-chip chip-del" aria-label={`${linesRemoved} removed`}>−{linesRemoved}</span>
         <strong className="summary-diff">{differing} {differing === 1 ? 'line differs' : 'lines differ'}</strong>
         <span className="summary-muted">of {rows.length} · {similarity}% similar</span>
       </span>
@@ -1015,9 +1019,11 @@ export default function App() {
       {/* Header */}
       <header className="header">
         <div className="header-brand">
-          <div className="brand-icon"><ArrowLeftRight size={18} /></div>
+          <div className="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M8 4v16" /><path d="M16 4v6M16 14v6" /></svg>
+          </div>
           <span className="brand-name">Kiratimma</span>
-          <span className="brand-tag">Text Compare</span>
+          <span className="brand-tag"><Lock size={11} aria-hidden="true" />Private · works offline</span>
         </div>
         <div className="header-controls">
           <Segmented
@@ -1029,9 +1035,9 @@ export default function App() {
             itemClass="mode-tab"
           />
           <div className="toggle-group" role="group" aria-label="Comparison options">
-            <Switch label="Ignore Case" title="Ignore case differences" checked={ignoreCase} onChange={setIgnoreCase} />
-            <Switch label="Ignore Spaces" title="Ignore whitespace differences" checked={ignoreWhitespace} onChange={setIgnoreWhitespace} />
-            <Switch label="Auto" title="Compare automatically as you type" checked={autoCompare} onChange={setAutoCompare} />
+            <Switch label="Ignore case" title="Ignore differences in capital letters" checked={ignoreCase} onChange={setIgnoreCase} />
+            <Switch label="Ignore spaces" title="Ignore differences in spaces and tabs" checked={ignoreWhitespace} onChange={setIgnoreWhitespace} />
+            <Switch label="Live" title="Compare automatically as you type" checked={autoCompare} onChange={setAutoCompare} />
           </div>
         </div>
         {/* Icon buttons: last on one row; when the controls wrap they stay on the brand row. */}

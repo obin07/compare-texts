@@ -114,7 +114,7 @@ describe('Split view', opts, () => {
 describe('Workflow and state', opts, () => {
   it('UI-06 switching diff mode after Compare does not show a stale/mismatched result', async () => {
     await load(0, 'one two three\nfour', 'one 2 three\nfour five', 'Characters');
-    await clickView('Unified');
+    await clickView('Inline');
     await clickMode('Lines');
     await sleep(300);
     const afterSwitch = await outputText();
@@ -185,7 +185,7 @@ describe('Regression: options', opts, () => {
     await setText(0, 'Hello World\nSecond Line');
     await setText(1, 'hello world\nSecond line changed');
     await clickMode('Words');
-    await js(`[...document.querySelectorAll('.header .toggle')].find(t => t.textContent.includes('Ignore Case')).querySelector('input').click()`);
+    await js(`[...document.querySelectorAll('.header .toggle')].find(t => t.textContent.includes('Ignore case')).querySelector('input').click()`);
     await sleep(100);
     await compare();
     const r = await rows();
@@ -207,7 +207,7 @@ describe('Regression: options', opts, () => {
   it('UI-16 changing an option after Compare re-runs the comparison', async () => {
     await load(0, 'Apple pie', 'apple pie', 'Words');
     assert.equal(await js(`!!document.querySelector('.split-identical')`), false);
-    await js(`[...document.querySelectorAll('.header .toggle')].find(t => t.textContent.includes('Ignore Case')).querySelector('input').click()`);
+    await js(`[...document.querySelectorAll('.header .toggle')].find(t => t.textContent.includes('Ignore case')).querySelector('input').click()`);
     assert.ok(await waitFor(`!!document.querySelector('.split-identical')`), 'result not refreshed after toggling Ignore Case');
   });
 });
@@ -485,7 +485,7 @@ describe('Final touch: long text, navigation, files, preferences', opts, () => {
 
   it('UI-38 F7 from the Unified view switches to Split to show the change', async () => {
     await load(0, 'a\nb\nc', 'a\nB\nc', 'Words');
-    await clickView('Unified');
+    await clickView('Inline');
     await sleep(100);
     await key('F7');
     await sleep(200);
@@ -540,13 +540,13 @@ describe('Final touch: long text, navigation, files, preferences', opts, () => {
     await reload();
     await setText(0, 'secret text');
     await clickMode('Lines');
-    await js(`[...document.querySelectorAll('.switch-input, input[type=checkbox]')].find(c => c.closest('label')?.textContent.includes('Ignore Case')).click()`);
+    await js(`[...document.querySelectorAll('.switch-input, input[type=checkbox]')].find(c => c.closest('label')?.textContent.includes('Ignore case')).click()`);
     await sleep(100);
     await send('Page.reload');
     await sleep(300);
     await waitFor(`document.querySelectorAll('textarea').length === 2`);
     assert.equal(await js(`document.querySelector('.mode-tab[aria-checked="true"]')?.textContent`), 'Lines');
-    assert.equal(await js(`[...document.querySelectorAll('input[type=checkbox]')].find(c => c.closest('label')?.textContent.includes('Ignore Case')).checked`), true);
+    assert.equal(await js(`[...document.querySelectorAll('input[type=checkbox]')].find(c => c.closest('label')?.textContent.includes('Ignore case')).checked`), true);
     assert.equal(await js(`document.querySelectorAll('textarea')[0].value`), '', 'text was stored');
     assert.equal(await js(`Promise.all([chrome.storage.sync.get(null), chrome.storage.local.get(null), chrome.storage.session.get(null)]).then(a => JSON.stringify(a).includes('secret'))`), false, 'text was saved to extension storage');
     await reload();

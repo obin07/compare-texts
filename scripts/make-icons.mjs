@@ -1,17 +1,15 @@
-// Renders the Kiratimma icon (orange tile with ⇆ arrows) to PNG at the sizes the stores need.
-// Run once with `npm run icons`; the PNGs are committed in public/icons.
+// Renders the Kiratimma icon (blue tile with two bars, one of them split: "the same, but different")
+// to PNG at the sizes the stores need. Run once with `npm run icons`; the PNGs are committed in public/icons.
 import fs from 'node:fs';
 import { launch } from './cdp.mjs';
 
 const SIZES = [16, 32, 48, 128];
 const svg = size => {
-  const sw = size <= 16 ? 2.6 : size <= 32 ? 2.4 : 2.2;   // thicker strokes stay readable when small
+  const sw = size <= 16 ? 3.2 : size <= 32 ? 2.8 : 2.5;   // thicker strokes stay readable when small
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#f05a1f"/><stop offset="1" stop-color="#c23408"/></linearGradient></defs>
-  <rect x="0.5" y="0.5" width="23" height="23" rx="5.5" fill="url(#g)"/>
-  <g fill="none" stroke="#fff" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" transform="translate(2.4 2.4) scale(0.8)">
-    <path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>
+  <rect x="0.5" y="0.5" width="23" height="23" rx="5.5" fill="#2563eb"/>
+  <g fill="none" stroke="#fff" stroke-width="${sw}" stroke-linecap="round">
+    <path d="M8 5v14"/><path d="M16 5v4.5M16 14.5V19"/>
   </g></svg>`;
 };
 
