@@ -1,11 +1,11 @@
-// DiffLens background script (Chrome service worker / Firefox event page).
+// Kiratimma background script (Chrome service worker / Firefox event page).
 // Plain script with no imports, so the same file works in both browsers unbundled.
 //
 // It does three things:
-//   1. The toolbar button (and Alt+Shift+D) opens DiffLens full screen in its own tab,
-//      reusing the DiffLens tab that is already open instead of piling up new ones.
+//   1. The toolbar button (and Alt+Shift+D) opens Kiratimma full screen in its own tab,
+//      reusing the Kiratimma tab that is already open instead of piling up new ones.
 //   2. Right-click on selected text: "Compare selection as Original / Modified".
-//   3. Right-click on the toolbar button: "Open DiffLens in the side panel" for those
+//   3. Right-click on the toolbar button: "Open Kiratimma in the side panel" for those
 //      who prefer it docked next to the page.
 // No page is read unless the user picks one of these menu items on it.
 
@@ -26,7 +26,7 @@ function createMenus() {
     api.contextMenus.create({ id: MENU.modified, title: 'Compare selection as Modified', contexts: ['selection'] });
     api.contextMenus.create({
       id: MENU.openPanel,
-      title: IS_FIREFOX ? 'Open DiffLens in the sidebar' : 'Open DiffLens in the side panel',
+      title: IS_FIREFOX ? 'Open Kiratimma in the sidebar' : 'Open Kiratimma in the side panel',
       contexts: ['action'],
     });
   });
@@ -42,7 +42,7 @@ function setupActionBehaviour() {
 api.runtime.onInstalled.addListener(() => { createMenus(); setupActionBehaviour(); });
 api.runtime.onStartup?.addListener(() => { createMenus(); setupActionBehaviour(); });
 
-// Toolbar button and keyboard shortcut (both browsers): full-screen DiffLens tab.
+// Toolbar button and keyboard shortcut (both browsers): full-screen Kiratimma tab.
 api.action.onClicked.addListener(() => { showAppTab(); });
 
 // Open the side panel / sidebar. Must be called straight from the click handler, before any
@@ -91,7 +91,7 @@ function handleMenuClick(info, tab) {
 
   const side = info.menuItemId === MENU.original ? 'A' : 'B';
   // Read the selection, hand it to the page through session storage, then show the
-  // full-screen DiffLens tab. An open DiffLens tab picks it up live; a new one on load.
+  // full-screen Kiratimma tab. An open Kiratimma tab picks it up live; a new one on load.
   (async () => {
     const text = tab ? await readSelection(tab, info) : (info.selectionText || '');
     const area = api.storage.session || api.storage.local;
@@ -102,7 +102,7 @@ function handleMenuClick(info, tab) {
 
 api.contextMenus.onClicked.addListener(handleMenuClick);
 
-// Bring an open DiffLens tab to the front, or open one.
+// Bring an open Kiratimma tab to the front, or open one.
 async function showAppTab() {
   const url = api.runtime.getURL(APP_URL);
   try {

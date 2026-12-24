@@ -1,6 +1,6 @@
-// Builds DiffLens for each target:
-//   dist/chrome   unpacked Chrome/Edge extension   + dist/difflens-chrome-<version>.zip
-//   dist/firefox  unpacked Firefox extension       + dist/difflens-firefox-<version>.zip
+// Builds Kiratimma for each target:
+//   dist/chrome   unpacked Chrome/Edge extension   + dist/kiratimma-chrome-<version>.zip
+//   dist/firefox  unpacked Firefox extension       + dist/kiratimma-firefox-<version>.zip
 // Usage: node scripts/build.mjs [chrome|firefox]   (no argument = both)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +21,7 @@ for (const target of targets) {
   const manifest = fs.readFileSync(path.join(root, `manifests/${target}.json`), 'utf8').replace('__VERSION__', pkg.version);
   JSON.parse(manifest); // fail the build on a broken manifest
   fs.writeFileSync(path.join(outDir, 'manifest.json'), manifest);
-  const zipPath = path.join(root, 'dist', `difflens-${target}-${pkg.version}.zip`);
+  const zipPath = path.join(root, 'dist', `kiratimma-${target}-${pkg.version}.zip`);
   writeZip(outDir, zipPath);
   console.log(`✓ ${target}: dist/${target}  →  ${path.relative(root, zipPath)} (${(fs.statSync(zipPath).size / 1024).toFixed(0)} KB)`);
 }

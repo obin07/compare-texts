@@ -58,7 +58,7 @@ describe('Packages for the stores', () => {
 
   it('E-04 the zips have manifest.json at the root (what both stores require)', () => {
     for (const target of ['chrome', 'firefox']) {
-      const zip = fs.readFileSync(path.join(DIST, `difflens-${target}-${pkg.version}.zip`));
+      const zip = fs.readFileSync(path.join(DIST, `kiratimma-${target}-${pkg.version}.zip`));
       // First local file header name, and the central directory entries.
       const names = [];
       for (let i = zip.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02])); i >= 0 && i < zip.length; i = zip.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]), i + 4)) {
@@ -128,7 +128,7 @@ for (const [name, browserPath] of BROWSERS) {
     after(() => { b?.close(); pages?.proc.kill(); });
 
     it('E-10 installs: the background worker runs and is our extension', async () => {
-      assert.equal(await sw.eval(`chrome.runtime.getManifest().short_name`), 'DiffLens');
+      assert.equal(await sw.eval(`chrome.runtime.getManifest().short_name`), 'Kiratimma');
     });
 
     it('E-11 right-click menu items are registered and the toolbar button opens the full-screen tab, not the side panel', async () => {
@@ -188,18 +188,18 @@ for (const [name, browserPath] of BROWSERS) {
       await b.browser.send('Target.closeTarget', { targetId: page.targetId });
     });
 
-    it('E-15 "Compare selection as Original", then "as Modified", fill one DiffLens page and compare', async () => {
+    it('E-15 "Compare selection as Original", then "as Modified", fill one Kiratimma page and compare', async () => {
       for (const t of await appTabs()) await b.browser.send('Target.closeTarget', { targetId: t.targetId });
       const tab = await sw.eval(`chrome.tabs.create({ url: '${pages.base}' })`);
       await sleep(800);
       // A real right-click passes the tab with its title (access granted by the click via activeTab).
       const menuTab = { ...tab, title: 'Contract v1 — test page' };
-      // Called directly (tests cannot click a real menu). Each pick shows the full-screen DiffLens tab.
+      // Called directly (tests cannot click a real menu). Each pick shows the full-screen Kiratimma tab.
       await sw.eval(`globalThis.__difflens.handleMenuClick({ menuItemId: 'difflens-original', frameId: 0,
         selectionText: 'Payment is due within 30 days.' }, ${JSON.stringify(menuTab)})`);
       let app;
       for (let i = 0; i < 50 && !app; i++) { app = (await appTabs())[0]; if (!app) await sleep(100); }
-      assert.ok(app, 'no DiffLens page opened');
+      assert.ok(app, 'no Kiratimma page opened');
       const page = await b.attach(app.targetId);
       assert.ok(await waitFor(page, `document.querySelectorAll('textarea')[0]?.value === 'Payment is due within 30 days.'`), 'Original not filled');
       assert.ok(await waitFor(page, `[...document.querySelectorAll('.toast')].some(t => /Contract v1.*loaded into Original/s.test(t.textContent))`), 'no toast naming the source page');
@@ -208,16 +208,16 @@ for (const [name, browserPath] of BROWSERS) {
         selectionText: 'Payment is due within 45 days.' }, ${JSON.stringify(menuTab)})`);
       assert.ok(await waitFor(page, `document.querySelectorAll('textarea')[1]?.value === 'Payment is due within 45 days.'`), 'Modified not filled');
       assert.ok(await waitFor(page, `/1 line differs/.test(document.querySelector('.result-summary')?.textContent)`), 'did not compare automatically');
-      assert.equal((await appTabs()).length, 1, 'opened a second DiffLens tab instead of reusing the first');
+      assert.equal((await appTabs()).length, 1, 'opened a second Kiratimma tab instead of reusing the first');
       assert.deepEqual(await sw.eval(`chrome.storage.session.get(null)`), {}, 'selection left behind in storage');
     });
 
     it('E-16 the side panel layout has an "Open in a full tab" button; the full tab does not', async () => {
       const panel = await open(appUrl('?view=panel'), `document.querySelectorAll('textarea').length === 2`);
-      assert.equal(await panel.eval(`!!document.querySelector('[aria-label="Open DiffLens in a full tab"]')`), true);
+      assert.equal(await panel.eval(`!!document.querySelector('[aria-label="Open Kiratimma in a full tab"]')`), true);
       assert.equal(await panel.eval(`document.documentElement.classList.contains('in-panel')`), true);
       const full = await open(appUrl(), `document.querySelectorAll('textarea').length === 2`);
-      assert.equal(await full.eval(`!!document.querySelector('[aria-label="Open DiffLens in a full tab"]')`), false);
+      assert.equal(await full.eval(`!!document.querySelector('[aria-label="Open Kiratimma in a full tab"]')`), false);
       for (const p of [panel, full]) await b.browser.send('Target.closeTarget', { targetId: p.targetId });
     });
   });

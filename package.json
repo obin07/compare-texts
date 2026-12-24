@@ -1,8 +1,8 @@
 {
-  "name": "difflens-extension",
+  "name": "kiratimma-extension",
   "version": "1.0.0",
   "private": true,
-  "description": "DiffLens: private, offline text compare as a Chrome, Edge and Firefox extension.",
+  "description": "Kiratimma: private, offline text compare as a Chrome, Edge and Firefox extension.",
   "engines": {
     "node": ">=22"
   },

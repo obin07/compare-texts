@@ -1,4 +1,4 @@
-// Renders the DiffLens icon (orange tile with ⇆ arrows) to PNG at the sizes the stores need.
+// Renders the Kiratimma icon (orange tile with ⇆ arrows) to PNG at the sizes the stores need.
 // Run once with `npm run icons`; the PNGs are committed in public/icons.
 import fs from 'node:fs';
 import { launch } from './cdp.mjs';

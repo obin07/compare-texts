@@ -962,7 +962,7 @@ export default function App() {
     if (!diff || !compared) return;
     // Built from the same rows as the split view, so the file matches the screen.
     const label = DIFF_MODES.find(m => m.value === compared.mode)?.label || compared.mode;
-    let output = `DiffLens Report\nGenerated: ${new Date().toLocaleString()}\nMode: ${label}\nSimilarity: ${stats?.similarity}%\n\n`;
+    let output = `Kiratimma Report\nGenerated: ${new Date().toLocaleString()}\nMode: ${label}\nSimilarity: ${stats?.similarity}%\n\n`;
     output += '='.repeat(60) + '\n';
     for (const row of rows || []) {
       if (row.type === 'equal') output += `  ${row.left}\n`;
@@ -1016,7 +1016,7 @@ export default function App() {
       <header className="header">
         <div className="header-brand">
           <div className="brand-icon"><ArrowLeftRight size={18} /></div>
-          <span className="brand-name">DiffLens</span>
+          <span className="brand-name">Kiratimma</span>
           <span className="brand-tag">Text Compare</span>
         </div>
         <div className="header-controls">
@@ -1048,7 +1048,7 @@ export default function App() {
           </button>
           {isPanel && (
             <button type="button" className="help-btn" onClick={openFullTab}
-              aria-label="Open DiffLens in a full tab" title="Open in a full tab">
+              aria-label="Open Kiratimma in a full tab" title="Open in a full tab">
               <ExternalLink size={16} aria-hidden="true" />
             </button>
           )}

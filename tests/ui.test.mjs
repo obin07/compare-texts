@@ -735,12 +735,12 @@ describe('Audit fixes', opts, () => {
       `no error shown: ${JSON.stringify(await toasts())}`);
   });
 
-  it('UI-51 the exported report is titled DiffLens', async () => {
+  it('UI-51 the exported report is titled Kiratimma', async () => {
     await load(0, 'a\nb', 'a\nc', 'Lines');
     await js(`window.__blob = null; URL.createObjectURL = b => { window.__blob = b; return 'about:blank'; }; URL.revokeObjectURL = () => {}; HTMLAnchorElement.prototype.click = () => {}`);
     await js(`[...document.querySelectorAll('.results-actions .icon-btn')].find(b => b.textContent.includes('Export')).click()`);
     await sleep(200);
-    assert.match(await js(`window.__blob.text()`), /^DiffLens Report\n/);
+    assert.match(await js(`window.__blob.text()`), /^Kiratimma Report\n/);
   });
 
   it('UI-52 JSON mode: big integers that differ past 15 digits show as changed in the split view', async () => {

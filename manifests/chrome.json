@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "DiffLens — Text Compare",
-  "short_name": "DiffLens",
+  "name": "Kiratimma — Text Compare",
+  "short_name": "Kiratimma",
   "version": "__VERSION__",
   "description": "Compare two texts side by side, privately. Right-click any selection to compare it. Nothing leaves your browser.",
   "minimum_chrome_version": "120",
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "action": {
-    "default_title": "DiffLens: compare texts",
+    "default_title": "Kiratimma: compare texts",
     "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
   },
   "side_panel": { "default_path": "app.html?view=panel" },
@@ -16,7 +16,7 @@
   "commands": {
     "_execute_action": {
       "suggested_key": { "default": "Alt+Shift+D", "mac": "Alt+Shift+D" },
-      "description": "Open DiffLens"
+      "description": "Open Kiratimma"
     }
   },
   "content_security_policy": {
