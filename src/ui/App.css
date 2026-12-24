@@ -29,8 +29,8 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--bar);
+  color: var(--on-bar);
   /* Never a fixed height: when the controls don't fit next to the brand they wrap onto
      a second row instead of being pushed out of the top of the window. */
   padding: 8px 20px;
@@ -58,23 +58,23 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--paper);
+  color: var(--on-bar);
 }
 
 .brand-name {
   font-weight: 800;
   font-size: 18px;
   letter-spacing: -0.5px;
-  color: var(--paper);
+  color: var(--on-bar);
 }
 
 .brand-tag {
   font-size: 11px;
   font-weight: 500;
-  color: rgba(245,242,235,0.7);
+  color: var(--on-bar-muted);
   letter-spacing: 0.5px;
   padding: 2px 8px;
-  border: 1px solid rgba(245,242,235,0.15);
+  border: 1px solid var(--bar-line);
   border-radius: 20px;
 }
 
@@ -105,7 +105,7 @@
 .mode-tabs {
   display: flex;
   gap: 2px;
-  background: rgba(245,242,235,0.08);
+  background: var(--bar-raised);
   padding: 3px;
   border-radius: 8px;
   flex-shrink: 0;
@@ -119,18 +119,18 @@
   font-weight: 600;
   letter-spacing: 0.2px;
   background: transparent;
-  color: rgba(245,242,235,0.78);
+  color: var(--on-bar-muted);
   transition: all 0.15s ease;
 }
 
 .mode-tab:hover {
-  color: var(--paper);
-  background: rgba(245,242,235,0.1);
+  color: var(--on-bar);
+  background: var(--bar-raised);
 }
 
 .mode-tab.active {
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .toggle-group {
@@ -166,7 +166,7 @@
   width: 30px;
   height: 16px;
   border-radius: 8px;
-  background: rgba(245,242,235,0.2);
+  background: var(--bar-hover);
   position: relative;
   transition: background 0.2s ease;
   flex-shrink: 0;
@@ -195,12 +195,12 @@
 .toggle-label {
   font-size: 12px;
   font-weight: 500;
-  color: rgba(245,242,235,0.82);
+  color: var(--on-bar-muted);
   white-space: nowrap;
 }
 
 /* Off-state track needs a visible edge (non-text contrast ≥ 3:1). */
-.toggle-track { box-shadow: inset 0 0 0 1px rgba(245,242,235,0.45); }
+.toggle-track { box-shadow: inset 0 0 0 1px var(--bar-border); }
 .toggle input:checked ~ .toggle-track { box-shadow: none; }
 
 /* ============================================================
@@ -287,9 +287,9 @@ body.is-resizing, body.is-resizing * { cursor: row-resize !important; user-selec
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  background: var(--ink);
-  color: var(--paper);
-  border-bottom: 1px solid rgba(245,242,235,0.1);
+  background: var(--bar);
+  color: var(--on-bar);
+  border-bottom: 1px solid var(--bar-line);
   flex-shrink: 0;
   min-height: 46px;
   flex-wrap: wrap;
@@ -303,7 +303,7 @@ body.is-resizing, body.is-resizing * { cursor: row-resize !important; user-selec
   font-size: 12px;
   letter-spacing: 0.8px;
   text-transform: uppercase;
-  color: var(--paper);
+  color: var(--on-bar);
   margin: 0 4px 0 0;
 }
 
@@ -319,7 +319,7 @@ body.is-resizing, body.is-resizing * { cursor: row-resize !important; user-selec
   gap: 4px;
   font-size: 11px;
   font-weight: 500;
-  color: rgba(245,242,235,0.68);
+  color: var(--on-bar-muted);
   font-family: var(--font-mono);
 }
 
@@ -337,15 +337,15 @@ body.is-resizing, body.is-resizing * { cursor: row-resize !important; user-selec
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
-  background: rgba(245,242,235,0.08);
-  color: rgba(245,242,235,0.75);
+  background: var(--bar-raised);
+  color: var(--on-bar-muted);
   transition: all 0.15s ease;
   white-space: nowrap;
 }
 
 .icon-btn:hover {
-  background: rgba(245,242,235,0.16);
-  color: var(--paper);
+  background: var(--bar-hover);
+  color: var(--on-bar);
 }
 
 .panel-body {
@@ -358,8 +358,8 @@ body.is-resizing, body.is-resizing * { cursor: row-resize !important; user-selec
      line cut at the panel edge reads as "scroll for more", not as overlapping text.
      The two "local" covers scroll with the content and hide the shadows at the ends. */
   background:
-    linear-gradient(var(--paper) 30%, rgba(245,242,235,0)) top / 100% 28px no-repeat local,
-    linear-gradient(rgba(245,242,235,0), var(--paper) 70%) bottom / 100% 28px no-repeat local,
+    linear-gradient(var(--paper) 30%, transparent) top / 100% 28px no-repeat local,
+    linear-gradient(transparent, var(--paper) 70%) bottom / 100% 28px no-repeat local,
     radial-gradient(farthest-side at 50% 0, rgba(13,13,13,0.18), rgba(13,13,13,0)) top / 100% 10px no-repeat scroll,
     radial-gradient(farthest-side at 50% 100%, rgba(13,13,13,0.18), rgba(13,13,13,0)) bottom / 100% 10px no-repeat scroll,
     var(--paper);
@@ -402,7 +402,7 @@ textarea::placeholder {
 
 .compare-btn {
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
   min-width: 112px;
   justify-content: center;
 }
@@ -413,16 +413,16 @@ textarea::placeholder {
 /* Secondary buttons that act on both texts: Swap, Transform, Clear */
 .bar-btn {
   background: transparent;
-  color: rgba(245,242,235,0.88);
-  box-shadow: inset 0 0 0 1px rgba(245,242,235,0.3);
+  color: var(--on-bar-icon);
+  box-shadow: inset 0 0 0 1px var(--bar-border);
   font-weight: 600;
   padding: 0 11px;
   white-space: nowrap;
 }
 
 .bar-btn:hover:not(:disabled) {
-  background: rgba(245,242,235,0.1);
-  color: var(--paper);
+  background: var(--bar-raised);
+  color: var(--on-bar);
 }
 
 .clear-btn:hover:not(:disabled) {
@@ -475,8 +475,8 @@ textarea::placeholder {
   top: calc(100% + 6px);
   left: 0;
   min-width: 220px;
-  background: var(--ink);
-  border: 1px solid rgba(245,242,235,0.15);
+  background: var(--bar);
+  border: 1px solid var(--bar-line);
   border-radius: 10px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.4);
   z-index: 200;
@@ -494,8 +494,8 @@ textarea::placeholder {
 .dropdown-note {
   padding: 8px 14px 6px;
   font-size: 11px;
-  color: rgba(245,242,235,0.72);
-  border-bottom: 1px solid rgba(245,242,235,0.1);
+  color: var(--on-bar-muted);
+  border-bottom: 1px solid var(--bar-line);
 }
 
 @keyframes dropIn {
@@ -504,7 +504,7 @@ textarea::placeholder {
 }
 
 .dropdown-group {
-  border-bottom: 1px solid rgba(245,242,235,0.08);
+  border-bottom: 1px solid var(--bar-line);
   padding: 6px 0;
 }
 
@@ -515,7 +515,7 @@ textarea::placeholder {
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
-  color: rgba(245,242,235,0.3);
+  color: var(--on-bar-muted);
   padding: 4px 14px 2px;
 }
 
@@ -527,15 +527,15 @@ textarea::placeholder {
   padding: 7px 14px;
   font-size: 12px;
   font-weight: 500;
-  color: rgba(245,242,235,0.8);
+  color: var(--on-bar-muted);
   background: transparent;
   text-align: left;
   transition: all 0.1s ease;
 }
 
 .dropdown-item:hover {
-  background: rgba(245,242,235,0.08);
-  color: var(--paper);
+  background: var(--bar-raised);
+  color: var(--on-bar);
 }
 
 .dropdown-item kbd {
@@ -543,9 +543,9 @@ textarea::placeholder {
   font-family: var(--font-mono);
   font-size: 10px;
   padding: 1px 6px;
-  background: rgba(245,242,235,0.1);
+  background: var(--bar-raised);
   border-radius: 4px;
-  color: rgba(245,242,235,0.4);
+  color: var(--on-bar-muted);
 }
 
 /* ============================================================
@@ -580,9 +580,9 @@ textarea::placeholder {
   gap: 8px 16px;
   min-height: 48px;
   padding: 8px 20px;
-  background: var(--ink);
-  color: var(--paper);
-  border-top: 1px solid rgba(245,242,235,0.12);
+  background: var(--bar);
+  color: var(--on-bar);
+  border-top: 1px solid var(--bar-line);
   flex-shrink: 0;
 }
 
@@ -614,7 +614,7 @@ textarea::placeholder {
 }
 
 .summary-hint {
-  color: rgba(245,242,235,0.72);
+  color: var(--on-bar-muted);
 }
 
 .summary-hint kbd,
@@ -623,8 +623,8 @@ textarea::placeholder {
   font-size: 11px;
   padding: 1px 5px;
   border-radius: 4px;
-  border: 1px solid rgba(245,242,235,0.35);
-  color: var(--paper);
+  border: 1px solid var(--bar-border);
+  color: var(--on-bar);
 }
 
 .summary {
@@ -636,10 +636,10 @@ textarea::placeholder {
 }
 
 .summary { font-family: var(--font-ui); align-items: center; gap: 8px; }
-.summary strong { color: var(--paper); font-weight: 700; }
-.summary-diff { color: #fca5a5 !important; }        /* mismatch red, ≈ 10:1 on --ink */
+.summary strong { color: var(--on-bar); font-weight: 700; }
+.summary-diff { color: var(--summary-diff) !important; }
 .summary-ok { color: #6ee7a0; }                     /* ≈ 11:1 on --ink */
-.summary-muted { color: rgba(245,242,235,0.72); }
+.summary-muted { color: var(--on-bar-muted); }
 
 .results-actions {
   display: flex;
@@ -704,7 +704,7 @@ mark {
   background: var(--add-bg);
   color: var(--add-text);
   text-decoration: underline;
-  text-decoration-color: var(--add-border);
+  text-decoration-color: var(--add-line);
   text-underline-offset: 2px;
 }
 
@@ -712,7 +712,7 @@ mark {
   background: var(--del-bg);
   color: var(--del-text);
   text-decoration: line-through;
-  text-decoration-color: var(--del-border);
+  text-decoration-color: var(--del-line);
 }
 
 .mark-equal {
@@ -757,18 +757,18 @@ mark {
 
 .line-added {
   background: var(--add-bg);
-  border-left: 3px solid #22c55e;
+  border-left: 3px solid var(--add-line);
 }
 
-.line-added .diff-gutter { color: #22c55e; }
+.line-added .diff-gutter { color: var(--add-text); }
 .line-added .diff-line-content { color: var(--add-text); }
 
 .line-removed {
   background: var(--del-bg);
-  border-left: 3px solid #ef4444;
+  border-left: 3px solid var(--del-line);
 }
 
-.line-removed .diff-gutter { color: #ef4444; }
+.line-removed .diff-gutter { color: var(--del-text); }
 .line-removed .diff-line-content { color: var(--del-text); }
 
 .line-equal {
@@ -781,7 +781,7 @@ mark {
 /* View switch (Split / Unified) */
 .view-switch {
   display: flex;
-  background: rgba(245,242,235,0.08);
+  background: var(--bar-raised);
   border-radius: 6px;
   padding: 2px;
 }
@@ -794,15 +794,15 @@ mark {
   border: none;
   border-radius: 4px;
   background: transparent;
-  color: rgba(245,242,235,0.82);
+  color: var(--on-bar-muted);
   font: inherit;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 
-.view-switch button:hover { color: var(--paper); }
-.view-switch button.active { background: var(--accent-strong); color: #fff; }
+.view-switch button:hover { color: var(--on-bar); }
+.view-switch button.active { background: var(--accent-strong); color: var(--on-accent); }
 
 /* Split view */
 /* Flush with the window edges: no padding or frame around the result. */
@@ -815,8 +815,8 @@ mark {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--bar);
+  color: var(--on-bar);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -827,7 +827,7 @@ mark {
   text-transform: uppercase;
 }
 
-.split-head-cell:first-child { border-right: 1px solid rgba(245,242,235,0.15); }
+.split-head-cell:first-child { border-right: 1px solid var(--bar-line); }
 
 /* 100% match: a quiet note, no coloured highlight. */
 .split-identical {
@@ -880,18 +880,23 @@ mark {
 
 .split-text { color: var(--ink); }
 
-/* Mismatched line: no row tint. Only the line number is marked (red, bold, with a bar,
-   so it does not rely on colour alone) and the differing characters are highlighted. */
-.split-del.split-num,
-.split-add.split-num {
-  color: var(--mismatch-text);
-  background: var(--mismatch-bg);
+/* Changed line: no row tint. The line number is marked (bold, with a bar, so it does not
+   rely on colour alone): red on Original, green on Modified. */
+.split-del.split-num {
+  color: var(--del-text);
+  background: var(--del-bg);
   font-weight: 800;
-  box-shadow: inset 3px 0 0 var(--mismatch);
+  box-shadow: inset 3px 0 0 var(--del-line);
+}
+.split-add.split-num {
+  color: var(--add-text);
+  background: var(--add-bg);
+  font-weight: 800;
+  box-shadow: inset 3px 0 0 var(--add-line);
 }
 
-.split-del.split-sign,
-.split-add.split-sign { color: var(--mismatch-text); font-weight: 700; }
+.split-del.split-sign { color: var(--del-text); font-weight: 700; }
+.split-add.split-sign { color: var(--add-text); font-weight: 700; }
 
 .split-filler {
   background: repeating-linear-gradient(
@@ -899,17 +904,22 @@ mark {
   );
 }
 
-/* The exact characters/words that differ — same red on Original and Modified. */
-.hl-del,
-.hl-add {
-  background: var(--mismatch-bg);
-  color: var(--mismatch-text);
+/* The exact characters/words that differ: red on Original, green on Modified. */
+.hl-del {
+  background: var(--del-mark);
+  color: var(--del-mark-text);
   text-decoration: underline;
-  text-decoration-color: var(--mismatch);
+  text-decoration-color: var(--del-line);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
-  border-radius: 2px;
 }
+.hl-add {
+  background: var(--add-mark);
+  color: var(--add-mark-text);
+  text-decoration: underline;
+  text-decoration-color: var(--add-line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;}
 
 .split-fold {
   grid-column: 1 / -1;
@@ -953,13 +963,13 @@ mark {
 }
 
 .toast-success {
-  background: var(--ink);
-  color: var(--paper);
-  border: 1px solid rgba(245,242,235,0.15);
+  background: var(--bar);
+  color: var(--on-bar);
+  border: 1px solid var(--bar-line);
 }
 
 .toast-error {
-  background: var(--accent-strong);
+  background: var(--error-bg);
   color: #fff;
 }
 
@@ -976,7 +986,7 @@ mark {
   box-shadow: inset 0 0 0 1px currentColor;
 }
 
-.toast-error .toast-action { color: #fff; }
+.toast-error .toast-action { color: var(--on-accent); }
 .toast-action:hover { background: rgba(255,255,255,0.12); }
 
 .toast-close {
@@ -1041,7 +1051,7 @@ mark {
   display: flex;
   align-items: center;
   gap: 2px;
-  background: rgba(245,242,235,0.08);
+  background: var(--bar-raised);
   border-radius: 8px;
   padding: 2px;
 }
@@ -1053,24 +1063,24 @@ mark {
   height: 26px;
   border-radius: 6px;
   background: transparent;
-  color: rgba(245,242,235,0.85);
+  color: var(--on-bar-icon);
 }
-.nav-btn:hover { background: rgba(245,242,235,0.16); color: var(--paper); }
+.nav-btn:hover { background: var(--bar-hover); color: var(--on-bar); }
 .change-count {
   min-width: 64px;
   text-align: center;
   font-size: 12px;
   font-weight: 600;
-  color: rgba(245,242,235,0.85);
+  color: var(--on-bar-icon);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 /* The change you jumped to: a warm band across the whole row, both sides. */
 .split-current.split-text,
-.split-current.split-sign { background: rgba(232,68,10,0.09); }
+.split-current.split-sign { background: var(--current-bg); }
 .split-current.split-num { box-shadow: inset 3px 0 0 var(--accent-strong); }
-.split-current.split-filler { background-color: rgba(232,68,10,0.09); }
+.split-current.split-filler { background-color: var(--current-bg); }
 .results-body [data-row] { scroll-margin: 40px; }
 
 /* ── Drag a file onto a panel ────────────────────────────────── */
@@ -1086,7 +1096,7 @@ mark {
   font-weight: 700;
   font-size: 14px;
   color: var(--accent-stronger);
-  background: rgba(245,242,235,0.92);
+  background: var(--drop-bg);
   border: 2px dashed var(--accent-strong);
   border-radius: 6px;
   pointer-events: none;
@@ -1100,10 +1110,10 @@ mark {
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: rgba(245,242,235,0.08);
-  color: rgba(245,242,235,0.85);
+  background: var(--bar-raised);
+  color: var(--on-bar-icon);
 }
-.help-btn:hover { background: rgba(245,242,235,0.16); color: var(--paper); }
+.help-btn:hover { background: var(--bar-hover); color: var(--on-bar); }
 
 /* ── Keyboard shortcuts dialog ───────────────────────────────── */
 .shortcuts-dialog {

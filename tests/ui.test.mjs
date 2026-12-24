@@ -267,11 +267,12 @@ describe('Mismatch highlighting and output layout', opts, () => {
       assert.deepEqual(marked, ['10', '10'], 'line number 10 should be marked on Original and Modified, nothing else');
       const left = await js(`[...document.querySelectorAll('.hl-del')].map(m => m.textContent)`);
       assert.deepEqual(left.join('').replace(/\s/g, ''), ',✓', `highlighted on Original: ${JSON.stringify(left)}`);
-      const sameColour = await js(`(() => {
+      // Removed is red and added is green, so the two sides are told apart (signs and bars too).
+      const colours = await js(`(() => {
         const a = document.querySelector('.split-num.split-del'), b = document.querySelector('.split-num.split-add');
-        return getComputedStyle(a).color === getComputedStyle(b).color;
+        return [getComputedStyle(a).color, getComputedStyle(b).color];
       })()`);
-      assert.ok(sameColour, 'Original and Modified mismatch markers should use the same colour');
+      assert.notEqual(colours[0], colours[1], 'Original and Modified markers should use different colours');
     });
   }
 
